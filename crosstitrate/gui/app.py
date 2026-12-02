@@ -118,7 +118,7 @@ class App(ttk.Frame):
         helpm.add_separator()
         helpm.add_command(label="About CrossTitrate", command=lambda: messagebox.showinfo(
             "About CrossTitrate", f"CrossTitrate {__version__}\n\nTitration control for Metrohm Titrino "
-            "instruments over RS232.\nMIT license.\nhttps://github.com/ohlincha/crosstitrate"))
+            "instruments over RS232.\n\nC. André Ohlin, Umeå University\nMIT license.\nhttps://github.com/ohlincha/crosstitrate"))
         menubar.add_cascade(label="Help", menu=helpm)
         self.root.config(menu=menubar)
         self.root.bind("<F1>", lambda e: self.show_manual())
@@ -741,9 +741,8 @@ class App(ttk.Frame):
             self.ctl.instruments[name] = ins
             self.message(f"{name}: {info['model']} (program {info['prog']}, exchange unit "
                          f"{info['exv'] or '?'} mL) – {info['status']}")
-            if not info["verified"]:
-                self.message(f"{name}: note – this model has not yet been verified with this software "
-                             f"on real hardware. {info['notes']}")
+            if info["notes"]:
+                self.message(f"{name}: {info['notes']}")
         elif status == "no answer":
             self.message(f"{name}: the port opened but the instrument does not answer. "
                          "Use Diagnostics… to find out why.", error=True)
@@ -823,7 +822,7 @@ class App(ttk.Frame):
         text = (f"{name}\n\nModel: {p.title}\nProgram version: {ins.prog}\nDevice name: {ins.devname}\n"
                 f"Exchange unit: {ins.exv or '?'} mL\nStatus: {st}\nDisplay:\n  {l1}\n  {l2}\n\n"
                 f"Measures: {', '.join(p.quantities)}; multi-burette: {'yes' if p.multi_burette else 'no'}\n"
-                f"Verified with real hardware: {'yes' if p.verified else 'not yet'}\n{p.notes}")
+                f"{p.notes}")
         dialogs.TextDialog(self.root, "Instrument info", text, width=70, height=18).show()
 
     # =============================================================== burettes

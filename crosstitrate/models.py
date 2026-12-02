@@ -27,12 +27,9 @@ class Profile:
 
 
 PROFILES = {p.model: p for p in [
-    Profile("702", "SM Titrino",
-            notes="Used in the lab with WinTitrate, which sends the same commands in short form (&M, &A.B.M.V, "
-                  "&I.A.T.M ...) but never the detailed status $D that CrossTitrate relies on: not yet tried "
-                  "with CrossTitrate."),
+    Profile("702", "SM Titrino"),
     Profile("716", "DMS Titrino"),
-    Profile("718", "STAT Titrino", notes="Reference model: command set taken from its manual."),
+    Profile("718", "STAT Titrino"),
     Profile("719", "S Titrino"),
     Profile("720", "KFS Titrino", potentiometric=False, quantities=("Ipol", "Upol"),
             notes="Karl Fischer titrator: no mV/pH measurement; usable as a burette."),
@@ -42,8 +39,7 @@ PROFILES = {p.model: p for p in [
             notes="Karl Fischer titrator: usable as a burette."),
     Profile("784", "KFP Titrino", potentiometric=False, quantities=("Ipol", "Upol"),
             notes="Karl Fischer titrator: usable as a burette."),
-    Profile("785", "DMP Titrino", multi_burette=True, verified=True,
-            notes="Tested with a real 785 DMP (program 785.0011): identify, EMF, dosing, filling."),
+    Profile("785", "DMP Titrino", multi_burette=True, verified=True),
     Profile("794", "Basic Titrino"),
     Profile("795", "KFT Titrino", potentiometric=False, quantities=("Ipol", "Upol"),
             notes="Karl Fischer titrator: usable as a burette."),
@@ -52,7 +48,7 @@ PROFILES = {p.model: p for p in [
 ]}
 
 GENERIC = Profile("?", "Titrino (unknown model)",
-                  notes="Model not recognised; assuming the standard Titrino command set.")
+                  notes="Model not recognised; the standard Titrino command set is used.")
 
 
 def profile_for_prog(prog):

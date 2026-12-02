@@ -263,7 +263,7 @@ class ConnectDialog(Dialog):
         try:
             name = self.form.get("name").strip()
             if not name:
-                raise FormError("Please give the instrument a name")
+                raise FormError("Enter a name for the instrument")
             if name in self.existing:
                 raise FormError(f"'{name}' is already used")
             port = self.port()

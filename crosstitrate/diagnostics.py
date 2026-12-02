@@ -148,7 +148,7 @@ def diagnose_port(port, settings=None, progress=None, scan=True):
     t.close()
     if reply.strip():
         if protocol.DETAIL in reply and reply.strip().startswith("$D"):
-            findings.append(Finding(WARN, "We receive our own command back (echo/loopback)",
+            findings.append(Finding(WARN, "The command is echoed back (echo/loopback)",
                                     "The cable or adapter loops TxD to RxD (or a loopback plug is "
                                     "fitted). The adapter itself works, but nothing is answering."))
         else:
