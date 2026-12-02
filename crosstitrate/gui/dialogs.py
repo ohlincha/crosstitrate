@@ -110,9 +110,9 @@ class ConnectDialog(Dialog):
         f.add("parity", "Parity", str, choices=["none", "even", "odd"])
         f.add("stopbits", "Stop bits", str, choices=["1", "2"])
         f.add("handshake", "Handshake", str, choices=["none", "rtscts", "xonxoff"],
-              tip="Leave at 'none'. With handshake HWs on the Titrino, keep 'Raise RTS/DTR' ticked.")
+              tip="Normally 'none'; with HWs on the Titrino, keep 'Raise RTS/DTR' ticked.")
         f.add("assert_lines", "Raise RTS/DTR", bool,
-              tip="Keeps the RTS and DTR lines on, which the Titrino needs to be allowed to send.")
+              tip="Keeps the RTS and DTR lines on.")
         f.add("speed", "Simulation speed", str, choices=["1", "10", "60", "300"],
               tip="Only for the simulator: run time faster (e.g. 60 = one minute per second).")
         self.sim_hint = ttk.Label(f.frame, foreground="#555", wraplength=360, justify="left",
@@ -286,7 +286,7 @@ class BuretteDialog(Dialog):
         f.add("name", "Name", str, width=20)
         f.add("device", "Instrument", str, choices=list(instruments), width=20)
         f.add("select", "Burette on instrument", str, choices=["", "internal D0", "external D1", "external D2"],
-              tip="Only for multi-burette models (751, 785, 798, 799). Leave empty otherwise.")
+              tip="Multi-burette models only (751, 785, 798, 799).")
         f.add("rate", "Dispensing rate", float, "mL/min")
         f.add("ratio", "Volume ratio", float, "",
               tip="When several burettes dispense together, each adds step × ratio.")

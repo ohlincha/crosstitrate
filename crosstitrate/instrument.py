@@ -41,19 +41,19 @@ class Titrino:
     def query(self, path, timeout=1.5):
         reply = self.t.request(protocol.query_cmd(path), timeout)
         if not reply.strip():
-            raise NoResponse(f"{self.label}: no reply to {path} $Q")
+            raise NoResponse(f"{self.label}: no answer from the instrument.")
         return protocol.parse_value(reply)
 
     def query_float(self, path, timeout=1.5):
         reply = self.t.request(protocol.query_cmd(path), timeout)
         if not reply.strip():
-            raise NoResponse(f"{self.label}: no reply to {path} $Q")
+            raise NoResponse(f"{self.label}: no answer from the instrument.")
         return protocol.parse_float(reply)
 
     def status(self, timeout=1.5):
         reply = self.t.request(protocol.DETAIL, timeout)
         if not reply.strip():
-            raise NoResponse(f"{self.label}: no reply to status request ($D)")
+            raise NoResponse(f"{self.label}: no answer from the instrument.")
         return protocol.Status(reply)
 
     def send(self, *lines, check=True):
@@ -66,8 +66,7 @@ class Titrino:
             bad = [e for e in st.errors if e in FATAL]
             if bad:
                 raise InstrumentError(
-                    f"{self.label}: " + "; ".join(f"{e}: {protocol.explain_error(e)}" for e in bad)
-                    + f"  (command: {lines[-1]})", bad)
+                    f"{self.label}: " + "; ".join(f"{e}: {protocol.explain_error(e)}" for e in bad), bad)
             return st
         return None
 
@@ -153,10 +152,10 @@ class Titrino:
             if flag is None:
                 return value
             if flag == "OV":
-                raise InstrumentError(f"{self.label}: measured value overrange (electrode connected?)",
+                raise InstrumentError(f"{self.label}: measured value out of range. Check the electrode connection.",
                                       ["E120"])
             time.sleep(retry_delay)
-        raise InstrumentError(f"{self.label}: no valid measured value (instrument keeps reporting 'NV')")
+        raise InstrumentError(f"{self.label}: no valid measured value.")
 
     def read_temperature(self):
         try:

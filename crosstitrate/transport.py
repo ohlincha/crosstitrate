@@ -219,16 +219,15 @@ def friendly_serial_error(port, e):
     if "permission" in low or "access is denied" in low or "errno 13" in low:
         import sys
         if sys.platform.startswith("linux"):
-            return (f"Permission denied for {port}. Install CrossTitrate from the .deb (its udev rule gives the "
-                    "serial ports to whoever is logged in at the computer), or add yourself to the 'dialout' "
-                    "group (needed over SSH):\n    sudo usermod -aG dialout $USER\nthen log out and in again.")
+            return (f"Permission denied for {port}. Install CrossTitrate from the .deb, or add yourself to the "
+                    "'dialout' group:\n    sudo usermod -aG dialout $USER\nthen log out and in again.")
         if "access is denied" in low:
-            return f"{port} is in use by another program (close the other program) or access is denied."
+            return f"{port} is in use or access is denied. Close any other program that uses the port."
         return f"Permission denied for {port}: {msg}"
     if "busy" in low or "resource temporarily" in low or "errno 16" in low:
-        return f"{port} is in use by another program."
+        return f"{port} is in use. Close any other program that uses the port."
     if "no such file" in low or "could not open port" in low or "filenotfound" in low:
-        return f"{port} does not exist (adapter unplugged? use Refresh)."
+        return f"{port} not found. Check the adapter and press Refresh."
     return f"Cannot open {port}: {msg}"
 
 

@@ -59,9 +59,8 @@ def linux_permission_checks(ports, groups=None, root=None, can_open=None):
     if usb and all(can_open(d) for d in usb):
         return [Finding(OK, "Serial port permissions OK (ports given to the logged-in user)")]
     return [Finding(WARN, "Serial ports may be inaccessible",
-                    "Install CrossTitrate from the .deb (its udev rule gives serial ports to whoever is logged in "
-                    "at the computer; unplug and replug the adapter afterwards), or add yourself to the 'dialout' "
-                    "group, which is also needed over SSH:\n    sudo usermod -aG dialout $USER\nthen log out and "
+                    "Install CrossTitrate from the .deb, then unplug and replug the adapter; or add yourself to "
+                    "the 'dialout' group:\n    sudo usermod -aG dialout $USER\nthen log out and "
                     "in again.")]
 
 

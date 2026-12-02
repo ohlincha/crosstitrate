@@ -165,12 +165,12 @@ class App(ttk.Frame):
         self.qform = q
         mv = self.mform.vars
         q.add("control", "Point acceptance", str, choices=["constant", "drift"], width=10, var=mv["control"],
-              tip="constant: fixed equilibration time.\ndrift: until the EMF is stable (settings on the Method tab).")
+              tip="constant: fixed equilibration time.\ndrift: until the EMF is stable.")
         q.add("eq_time_min", "Equilibration time", float, "min", var=mv["eq_time_min"])
         q.add("volume_step_ml", "Volume step", float, "mL", var=mv["volume_step_ml"],
-              tip="Can be changed during a titration: edit, then press 'Apply to running titration'.")
+              tip="Volume added at each step.")
         q.add("adaptive", "Adjust step by ΔEMF", bool, var=mv["adaptive"],
-              tip="Halve/double the step depending on the EMF change (limits on the Method tab).")
+              tip="Halve or double the step depending on the EMF change.")
         q.section("Stop when")
         q.add("stop_volume_ml", "Volume reaches", float, "mL", var=mv["stop_volume_ml"])
         q.add("stop_emf_min", "EMF below (optional)", float, "mV", optional=True, var=mv["stop_emf_min"])
@@ -222,8 +222,8 @@ class App(ttk.Frame):
         note_entry.bind("<Return>", lambda e: self.add_note())
         self.btn_note = ttk.Button(r3, text="Add note", command=self.add_note)
         self.btn_note.pack(side="left", padx=2)
-        ttk.Label(man, text="Monitor EMF writes to the data file until you press Stop. Additions during "
-                            "a titration and notes are recorded in the data file.", foreground="#777",
+        ttk.Label(man, text="EMF monitor readings, additions during a titration and notes are saved in the "
+                            "data file.", foreground="#777",
                   wraplength=430, justify="left").pack(anchor="w", pady=(4, 0))
         self.refresh_instruments()
 
@@ -251,8 +251,7 @@ class App(ttk.Frame):
             ttk.Button(bar, text=text, command=cmd).grid(row=0, column=i, sticky="ew", padx=2)
         ttk.Label(tab, wraplength=400, foreground="#555", justify="left", text=(
             "Rate in mL/min; concentrations H, B, C, D in mM (negative H for a base). Burettes marked 'Use' "
-            "dispense at every step; with several, each adds step × ratio. During a titration, use "
-            "'Change burette…' to switch.")).pack(anchor="w", pady=(8, 0))
+            "dispense at each step, each adding step × ratio.")).pack(anchor="w", pady=(8, 0))
 
     def _build_sample(self, nb):
         tab = ttk.Frame(nb, padding=8)
@@ -290,8 +289,8 @@ class App(ttk.Frame):
         ttk.Label(row, textvariable=self.demo_titrant_var, wraplength=440, justify="left").pack(anchor="w")
         ttk.Button(row, text="Set burette to match", command=self.demo_set_burette).pack(anchor="w", pady=(2, 0))
         ttk.Label(box, foreground="#777", wraplength=440, justify="left", text=(
-            "Used when the Simulator is connected; V₀ and temperature are taken from above. pKa values at "
-            "25 °C from the literature; edit them (comma-separated) to try other acids.")).pack(anchor="w",
+            "Used by the simulator, with V₀ and temperature from above. pKa values at 25 °C, "
+            "comma-separated.")).pack(anchor="w",
                                                                                               pady=(4, 0))
         self._demo_rows()
 
@@ -372,7 +371,7 @@ class App(ttk.Frame):
         self.refresh_burettes()
         self.save_settings()
         if not quiet:
-            self.status(f"Active burette set to {t} (component H on the Burettes tab).")
+            self.status(f"Active burette set to {t}.")
 
     def _build_method(self, nb):
         tab = ttk.Frame(nb, padding=8)
@@ -560,9 +559,7 @@ class App(ttk.Frame):
             self.res_tree.heading(c, text=label)
             self.res_tree.column(c, width=w, anchor="e")
         self.res_tree.pack(fill="x")
-        Tooltip(self.res_tree, "|dE/dV| in mV/mL at the equivalence point. V infl.: inflection point (second "
-                               "derivative = 0), a cross-check. c (ΔV) = c_titrant·(V_eq,k − V_eq,k−1)/V₀; "
-                               "c (V_eq) = c_titrant·V_eq,k/V₀; both assume 1:1 per equivalence point.")
+        Tooltip(self.res_tree, "|dE/dV| in mV/mL at the equivalence point; V infl.: inflection point.")
         self.res_info = tk.StringVar(value="Equivalence points appear here during and after a titration.")
         ttk.Label(left, textvariable=self.res_info, wraplength=620, justify="left", foreground="#444").pack(
             anchor="w", pady=(4, 0))
@@ -574,8 +571,7 @@ class App(ttk.Frame):
         f = PairForm(grid)
         self.bjform = f
         f.add("c_analyte_mm", "Analyte c", float, "mM", width=7, optional=True,
-              tip="Total concentration of the titrated acid/base in the sample (before titrant). From your "
-                  "sample preparation, or press 'c from EP'.")
+              tip="Total concentration of the titrated acid or base in the sample, before titrant.")
         f.add("n_protons", "Protons N", int, "", width=6,
               tip="Protons of the fully protonated form: H3PO4 3, H2CO3 2, acetic acid 1, NH4+ 1.")
         f.add("bound_as_added", "Bound as added", int, "", width=7,
@@ -583,7 +579,7 @@ class App(ttk.Frame):
         f.add("strong_acid_mm", "Strong acid", float, "mM", width=7,
               tip="E.g. HCl in an HCl + acetic acid mixture; negative for NaOH.")
         f.add("e0_mv", "E0 (pH 0)", float, "mV", width=7,
-              tip="Calibration E = E0 − slope·pH. The simulator uses 400 mV and 59.16 mV/pH.")
+              tip="Calibration E = E0 − slope·pH.")
         f.add("slope_mv", "Slope 25 °C", float, "mV/pH", width=6,
               tip="Electrode slope at 25 °C (59.16 mV/pH ideal); scaled to the sample temperature.")
         vals = dict(c_analyte_mm=None, n_protons=1, bound_as_added=1, strong_acid_mm=0.0, e0_mv=400.0,
@@ -603,8 +599,8 @@ class App(ttk.Frame):
         ttk.Label(side, textvariable=self.bj_info, wraplength=300, justify="left", foreground="#444").pack(
             anchor="w", pady=(4, 0))
         ttk.Label(grid, wraplength=420, justify="left", foreground="#777", text=(
-            "Z̄ = protons bound per molecule of the titrated acid/base, from the proton balance. pKa where Z̄ "
-            "crosses N − ½, N − 3/2, … Choose 'Bjerrum plot' above the plot to see the curve.")).grid(
+            "Z̄ = protons bound per molecule of the titrated acid/base. pKa where Z̄ crosses N − ½, "
+            "N − 3/2, …")).grid(
             row=1, column=0, columnspan=2, sticky="w", pady=(4, 0))
 
     def _text_tab(self, nb, title, mono=False):
@@ -744,8 +740,8 @@ class App(ttk.Frame):
             if info["notes"]:
                 self.message(f"{name}: {info['notes']}")
         elif status == "no answer":
-            self.message(f"{name}: the port opened but the instrument does not answer. "
-                         "Use Diagnostics… to find out why.", error=True)
+            self.message(f"{name}: the instrument does not answer. Use Diagnostics… to find the cause.",
+                         error=True)
         else:
             self.message(f"{name}: {info}", error=True)
         self._update_clock()
@@ -890,8 +886,7 @@ class App(ttk.Frame):
     def _meas_instrument(self):
         name = self.meas_var.get()
         if name not in self.ctl.instruments:
-            messagebox.showerror("Not connected", "Connect the measuring instrument first "
-                                                  "(Connect… on the Titration tab).")
+            messagebox.showerror("Not connected", "Connect the measuring instrument first.")
             return None
         return name
 
@@ -933,7 +928,7 @@ class App(ttk.Frame):
         if self.ctl.monitor(name, interval_s=interval, path=path, meta=meta, v_total=self.manual_volume):
             self.monitoring = True
             self.current_path = path
-            self.status(f"Monitoring EMF, saving every {interval:g} s - press Stop to end.")
+            self.status(f"Monitoring EMF, saving every {interval:g} s.")
             self._update_buttons()
 
     def add_note(self):
@@ -941,7 +936,7 @@ class App(ttk.Frame):
         if not text:
             return
         if not (self.titrating or self.monitoring):
-            self.status("Notes are written to the data file while a titration or EMF monitor is running.")
+            self.status("Start a titration or EMF monitor to add notes.")
             return
         self.ctl.request_note(text)
         self.note_var.set("")
@@ -980,7 +975,7 @@ class App(ttk.Frame):
             return
         if self.titrating:
             self.ctl.request_addition(b, v)
-            self.status(f"Adding {v} mL from {b.name} now; it will be recorded and the equilibration restarts.")
+            self.status(f"Adding {v} mL from {b.name}; equilibration restarts.")
             return
         self.status(f"Adding {v} mL from {b.name}…")
         self.ctl.dispense(b.device, b.select, v, b.rate)
@@ -1043,9 +1038,9 @@ class App(ttk.Frame):
             if self._demo_mismatched():
                 t = self.demo_titrant()
                 r = messagebox.askyesnocancel(
-                    "Demo sample", f"The demo sample '{self.demo['preset']}' is titrated with {t}, but the active "
-                                   f"burette does not contain {t} (component H: negative = base, positive = "
-                                   f"acid).\n\nSet the burette to {t} and start?\n(No = start anyway)")
+                    "Demo sample", f"The active burette does not contain {t}, the titrant for the demo sample "
+                                   f"'{self.demo['preset']}'.\n\nSet the burette to {t} and start?\n"
+                                   "(No = start anyway)")
                 if r is None:
                     return None
                 if r:
@@ -1097,7 +1092,7 @@ class App(ttk.Frame):
         """Send edited settings (step size, stop conditions, ...) to the running titration."""
         job = getattr(self.ctl, "current", None)
         if not self.titrating or job is None:
-            self.status("Not titrating - the settings will be used when you start.")
+            self.status("The settings will be used at the next start.")
             return
         try:
             m = Method.from_dict({k: self.mform.get(k) for k in self.mform.vars})
@@ -1131,12 +1126,12 @@ class App(ttk.Frame):
         else:
             self.ctl.pause_event.set()
             text = "Resume"
-            self.status("Paused: the waiting time is frozen (an addition in progress finishes first).")
+            self.status("Paused (an addition in progress finishes first).")
         for b in (self.btn_pause, self.btn_pause2):
             b.config(text=text)
 
     def stop(self):
-        if self.titrating and not messagebox.askyesno("Stop", "Stop the titration now?"):
+        if self.titrating and not messagebox.askyesno("Stop", "Stop the titration? The data so far is kept."):
             return
         self.ctl.stop()
         for b in (self.btn_pause, self.btn_pause2):
@@ -1144,8 +1139,7 @@ class App(ttk.Frame):
 
     def change_burette(self):
         if not self.titrating:
-            messagebox.showinfo("Change burette", "Edit the burettes on the Burettes tab. During a titration "
-                                                  "this button switches burettes at the next addition.")
+            messagebox.showinfo("Change burette", "Available during a titration.")
             return
         job = getattr(self.ctl, "current", None)
         r = dialogs.ChangeBuretteDialog(self.root, self.burettes, job.active if job else self.active,
@@ -1317,7 +1311,7 @@ class App(ttk.Frame):
         lines += [f"pKa{i} (Bjerrum)\t{pk:.3f}" for i, pk in self.bj_pkas if pk is not None]
         self.root.clipboard_clear()
         self.root.clipboard_append("\n".join(lines) + "\n")
-        self.status("Results copied to the clipboard (paste into a spreadsheet).")
+        self.status("Results copied to the clipboard.")
 
     # ---------------------------------------------------------- Bjerrum
     def _bj_form_values(self):
@@ -1341,9 +1335,9 @@ class App(ttk.Frame):
         except FormError as e:
             return None, str(e)
         if not c or c <= 0:
-            return None, "Enter the analyte's total concentration (or press 'c from EP')."
+            return None, "Enter the analyte concentration."
         if not 1 <= n <= 6 or not 0 <= n0 <= n:
-            return None, "N must be 1–6 and 'protons as added' between 0 and N."
+            return None, "Protons N must be 1–6 and 'Bound as added' between 0 and N."
         if not self.titrant_signed:
             return None, "Titrant concentration unknown (component H of the burette)."
         if not self.eval_v0:
@@ -1368,8 +1362,8 @@ class App(ttk.Frame):
         zs = [z for *_, z in self.bj_points]
         text = ", ".join(f"pKa{i} = {pk:.2f}" if pk is not None else f"pKa{i}: Z̄ = {prm.n_protons - i + 0.5:g} "
                          "not reached" for i, pk in self.bj_pkas)
-        self.bj_info.set(f"{text}\nZ̄ from {min(zs):.2f} to {max(zs):.2f}. pKa at Z̄ = N − i + ½; "
-                         "valid with a pH-calibrated electrode and pKa values > ~2 apart.")
+        self.bj_info.set(f"{text}\nZ̄ from {min(zs):.2f} to {max(zs):.2f}. Valid with a pH-calibrated "
+                         "electrode and pKa values > ~2 apart.")
         return prm
 
     def bj_show(self):
@@ -1389,8 +1383,8 @@ class App(ttk.Frame):
         if not weak:
             if quiet:
                 return
-            messagebox.showinfo("Bjerrum plot", "This demo sample has no weak acid or base: Z̄ is not defined "
-                                                "(choose e.g. acetic acid, phosphoric acid, carbonate or ammonia).")
+            messagebox.showinfo("Bjerrum plot", "This demo sample has no weak acid or base. Choose e.g. acetic "
+                                                "acid, phosphoric acid, carbonate or ammonia.")
             return
         w = weak[0]
         strong = sum(p["conc_mm"] for p in parts if p["kind"] == "strong acid") - \
@@ -1409,8 +1403,7 @@ class App(ttk.Frame):
             return
         c = ev.points[-1].c_step_mol_l * 1000
         self.bjform.set("c_analyte_mm", round(c, 4))
-        self.status(f"Analyte concentration {c:.4g} mM from ΔV of EP{ev.points[-1].n} (1:1). For a mixture "
-                    "(e.g. HCl + acetic acid) also enter the strong acid from EP1.")
+        self.status(f"Analyte concentration {c:.4g} mM from ΔV of EP{ev.points[-1].n} (1:1).")
         self.compute_bjerrum()
         self.redraw_plot()
 
