@@ -3,6 +3,8 @@
 Cross-platform titration software for **Metrohm Titrino** instruments controlled over
 RS232. CrossTitrate runs potentiometric (EMF) titrations, plots them live, and saves the data.
 
+**Latest release: [0.5.2](https://github.com/ohlincha/crosstitrate/releases/latest)** (3 December 2026): installers for Windows, macOS and Linux.
+
 **User manual:** [docs/MANUAL.md](docs/MANUAL.md), printable as
 [PDF](docs/CrossTitrate-Manual.pdf); in the program, *Help → Manual* (F1).
 
