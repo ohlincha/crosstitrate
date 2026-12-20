@@ -114,7 +114,7 @@ class ConnectDialog(Dialog):
         f.add("assert_lines", "Raise RTS/DTR", bool,
               tip="Keeps the RTS and DTR lines on.")
         f.add("speed", "Simulation speed", str, choices=["1", "10", "60", "300"],
-              tip="Only for the simulator: run time faster (e.g. 60 = one minute per second).")
+              tip="Only for the simulator: run time faster (10 by default; 60 = one minute per second).")
         self.sim_hint = ttk.Label(f.frame, foreground="#555", wraplength=360, justify="left",
                                   text="Simulator: choose the demo sample (HCl, acetic acid, phosphoric acid, "
                                        "carbonate, ammonia, …) on the Sample tab.")
@@ -130,7 +130,7 @@ class ConnectDialog(Dialog):
         f.set("stopbits", str(s.stopbits))
         f.set("handshake", s.handshake)
         f.set("assert_lines", s.assert_lines)
-        f.set("speed", str(initial.get("speed", 1)))
+        f.set("speed", str(initial.get("speed", 10)))
 
         res = ttk.LabelFrame(self.body, text="Diagnostics", padding=6)
         res.grid(row=1, column=0, sticky="nsew", pady=(10, 0))
@@ -270,7 +270,7 @@ class ConnectDialog(Dialog):
             if not port:
                 raise FormError("Choose a port")
             self.result = dict(name=name, port=port, settings=self.settings().to_dict(),
-                               speed=float(self.form.get("speed") or 1))
+                               speed=float(self.form.get("speed") or 10))
         except FormError as e:
             messagebox.showerror("Connect", str(e), parent=self)
             return
