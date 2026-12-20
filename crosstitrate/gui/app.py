@@ -763,6 +763,8 @@ class App(ttk.Frame):
             self.message(f"Simulation speed ×{speed:g}")
 
     def reconnect_saved(self):
+        if getattr(self, "demo_mode", False):   # --demo connects its own simulator once
+            return
         for name in self.inst_cfg:
             self.connect(name)
 
