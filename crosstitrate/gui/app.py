@@ -3,6 +3,7 @@
 import dataclasses
 import json
 import os
+import sys
 import queue
 import threading
 import time
@@ -1606,7 +1607,36 @@ def set_window_icon(root):
         pass
 
 
+def run_demo(app, folder, speed=1000.0):
+    """--demo: a simulated Titrino, connected, then the demo sample titrated at once (settings in a throw-away
+    folder: see main)."""
+    name = "Simulator"
+    app.inst_cfg = {name: {"port": dialogs.SIMULATOR, "speed": speed}}
+    for b in app.burettes:
+        b.device = name
+    app.meas_var.set(name)
+    app.file_var.set(os.path.join(folder, "demo titration.csv"))
+    app.mform.vars["volume_step_ml"].set(0.25)   # a whole curve in about 20 s
+    app.refresh_instruments()
+    app.connect(name)
+
+    def wait(tries=50):
+        if name in app.ctl.instruments:
+            if app._demo_mismatched():
+                app.demo_set_burette(quiet=True)   # the burette holds the demo sample's titrant
+            app.start()
+        elif tries > 0:
+            app.root.after(200, wait, tries - 1)
+    app.root.after(400, wait)
+
+
 def main():
+    demo = "--demo" in sys.argv
+    if demo:   # never the user's own settings and files
+        import tempfile
+        tmp = tempfile.mkdtemp(prefix="crosstitrate-demo-")
+        os.environ["XDG_CONFIG_HOME"] = tmp
+        os.environ["APPDATA"] = tmp
     root = tk.Tk(className="crosstitrate")
     set_window_icon(root)
     root.title(f"CrossTitrate {__version__}")
@@ -1614,6 +1644,8 @@ def main():
     root.minsize(1000, 650)
     app = App(root)
     root.protocol("WM_DELETE_WINDOW", app.on_close)
+    if demo:
+        run_demo(app, tmp)
     root.mainloop()
 
 
