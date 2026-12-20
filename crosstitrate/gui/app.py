@@ -49,9 +49,11 @@ class App(ttk.Frame):
         self.ctl = Controller(self.clock)
         self.cfg = settings.load()
         self.inst_cfg = dict(self.cfg.get("instruments", {}))     # name -> {port, settings, speed}
-        for c in self.inst_cfg.values():   # simulators saved at the old default (real time) run x10, like new ones
-            if c.get("port") == dialogs.SIMULATOR and float(c.get("speed", 1)) == 1:
-                c["speed"] = 10.0
+        if self.cfg.get("sim_speed_v", 0) < 1:   # once: simulators saved at the old default (real time) run x10
+            for c in self.inst_cfg.values():
+                if c.get("port") == dialogs.SIMULATOR and float(c.get("speed", 1)) == 1:
+                    c["speed"] = 10.0
+            self.cfg["sim_speed_v"] = 1
         self.inst_status = {}
         self.sims = {}
         demo = self.cfg.get("demo") or {}
