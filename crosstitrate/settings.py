@@ -6,6 +6,8 @@ import sys
 
 
 def config_dir():
+    if os.environ.get("CROSSTITRATE_CONFIG_DIR"):   # --demo and tests: a folder of their own on every platform
+        return os.environ["CROSSTITRATE_CONFIG_DIR"]
     if sys.platform == "win32":
         base = os.environ.get("APPDATA") or os.path.expanduser("~")
     elif sys.platform == "darwin":

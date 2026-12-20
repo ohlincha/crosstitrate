@@ -1542,7 +1542,8 @@ class App(ttk.Frame):
             self.bottom_nb.select(self.results_tab)
             self.file_var.set(self.default_file())
             self.manual_volume = self.readings[-1][0] if self.readings else 0.0
-            messagebox.showinfo("Titration finished", f"{reason}\n\nData saved to {path}")
+            if not getattr(self, "demo_mode", False):   # the demo keeps the curve in view
+                messagebox.showinfo("Titration finished", f"{reason}\n\nData saved to {path}")
 
     def drain_log(self):
         n = 0
@@ -1611,6 +1612,7 @@ def run_demo(app, folder, speed=1000.0):
     """--demo: a simulated Titrino, connected, then the demo sample titrated at once (settings in a throw-away
     folder: see main)."""
     name = "Simulator"
+    app.demo_mode = True
     app.inst_cfg = {name: {"port": dialogs.SIMULATOR, "speed": speed}}
     for b in app.burettes:
         b.device = name
@@ -1635,8 +1637,7 @@ def main():
     if demo:   # never the user's own settings and files
         import tempfile
         tmp = tempfile.mkdtemp(prefix="crosstitrate-demo-")
-        os.environ["XDG_CONFIG_HOME"] = tmp
-        os.environ["APPDATA"] = tmp
+        os.environ["CROSSTITRATE_CONFIG_DIR"] = tmp
     root = tk.Tk(className="crosstitrate")
     set_window_icon(root)
     root.title(f"CrossTitrate {__version__}")
